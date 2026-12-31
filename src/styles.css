@@ -67,3 +67,4 @@ input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius:
 input[type='range']::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--text); border: 2px solid var(--accent); }
 input[type='range'].track-saturation { --track: linear-gradient(90deg, #777, #e0564f); }
 input[type='range'].track-temperature { --track: linear-gradient(90deg, #4f7df0, #e8a33d); }
+.drop-hint { position: fixed; inset: 8px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: 16px; background: rgb(10 11 13 / 0.85); font-size: 18px; pointer-events: none; z-index: 10; }
