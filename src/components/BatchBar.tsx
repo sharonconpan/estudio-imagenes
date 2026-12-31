@@ -11,6 +11,8 @@ interface Props {
   onPaste: () => void;
   onApplyAll: () => void;
   onExport: () => void;
+  withMirror: boolean;
+  onWithMirror: (value: boolean) => void;
 }
 
 export default function BatchBar(props: Props) {
@@ -25,6 +27,10 @@ export default function BatchBar(props: Props) {
       <button disabled={!canEdit} onClick={props.onCopy} title="Copia preajuste y ajustes, sin recorte ni giro">
         Copiar ajustes
       </button>
+      <label title="Se tiene en cuenta al copiar y al aplicar a todas">
+        <input type="checkbox" checked={props.withMirror} onChange={(e) => props.onWithMirror(e.target.checked)} />
+        Incluir espejo
+      </label>
       <button
         disabled={!canEdit || !hasCopy}
         onClick={props.onPaste}
