@@ -15,6 +15,8 @@ Requiere Chrome o Edge (File System Access API).
 - Ajustes: exposición, contraste, saturación, temperatura y giro.
 - **Preajustes** de un clic; "Original" quita los ajustes y conserva el giro.
 - **Deshacer y rehacer** por foto, con botones o `Ctrl+Z`, `Ctrl+Y` y `Ctrl+Shift+Z`. Arrastrar un deslizador cuenta como un solo paso.
+- **Histograma** en vivo de los canales rojo, verde y azul.
+- **Auto**: calcula exposición y contraste a partir de la foto original.
 - **Zoom**: ajustar, 100 %, acercar y alejar, con desplazamiento.
 - Atajos: flechas izquierda y derecha cambian de foto, `R` gira, `0` restablece, `\` (mantener) muestra el original, `+` y `-` cambian el zoom.
 - **Exportar**: guarda un JPG en `editadas/`. Los originales no se modifican.

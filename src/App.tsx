@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import EditPanels from './components/EditPanels';
 import EmptyState from './components/EmptyState';
+import Histogram from './components/Histogram';
 import { FolderIcon, RedoIcon, UndoIcon } from './components/icons';
+import Panel from './components/Panel';
 import PhotoList from './components/PhotoList';
 import Toolbar from './components/Toolbar';
 import Viewer from './components/Viewer';
@@ -13,7 +15,9 @@ import { usePhotoImage } from './hooks/usePhotoImage';
 import { usePreview } from './hooks/usePreview';
 import { useShortcuts } from './hooks/useShortcuts';
 import { useZoom } from './hooks/useZoom';
+import { autoAdjust } from './lib/auto';
 import { INITIAL, rotate } from './lib/edit';
+import { canvasHistogram, Histogram as HistogramData } from './lib/histogram';
 
 export default function App() {
   const [original, setOriginal] = useState(false);
@@ -25,7 +29,9 @@ export default function App() {
   const image = usePhotoImage(current, folder.session, setStatus);
   const shown = useMemo(() => (original ? { ...INITIAL, rotation: edit.rotation } : edit), [original, edit]);
   const zoom = useZoom(image, edit.rotation);
-  const canvas = usePreview(image, shown, zoom.maxSide);
+  const [histogram, setHistogram] = useState<HistogramData | null>(null);
+  const onRender = useCallback((drawn: HTMLCanvasElement) => setHistogram(canvasHistogram(drawn)), []);
+  const canvas = usePreview(image, shown, zoom.maxSide, onRender);
   const { busy, exportCurrent } = useExport(setStatus);
 
   const select = (next: string) => {
@@ -99,7 +105,25 @@ export default function App() {
       </Toolbar>
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
       <Viewer image={image} canvas={canvas} zoom={zoom} placeholder={placeholder} />
-      <EditPanels edit={edit} disabled={!image} onChange={update} onGestureEnd={endGesture} />
+      <EditPanels
+        edit={edit}
+        disabled={!image}
+        onChange={update}
+        onGestureEnd={endGesture}
+        header={
+          <Panel title="Histograma">
+            <Histogram data={image ? histogram : null} />
+            <button
+              className="auto"
+              disabled={!image}
+              onClick={() => image && update(autoAdjust(image))}
+              title="Calcula exposición y contraste a partir de la foto original"
+            >
+              Auto
+            </button>
+          </Panel>
+        }
+      />
       {dragging && <div className="drop-hint">Suelta la carpeta para abrirla</div>}
     </div>
   );
