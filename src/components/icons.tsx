@@ -23,3 +23,5 @@ export const EyeIcon = icon(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 1
 export const ResetIcon = icon(<><path d="M4 12a8 8 0 1 0 2.5-5.8" /><path d="M6 2.5v4h4" /><circle cx="12" cy="12" r="1.5" /></>);
 export const ExportIcon = icon(<><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></>);
 export const PhotoIcon = icon(<><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4" /></>);
+export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
+export const MinusIcon = icon(<path d="M5 12h14" />);

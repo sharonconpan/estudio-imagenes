@@ -13,6 +13,7 @@ Requiere Chrome o Edge (File System Access API).
 
 - **Abrir carpeta**: carga las imágenes, incluidas las subcarpetas, y detecta las nuevas.
 - Ajustes: exposición, contraste, saturación, temperatura y giro.
+- **Zoom**: ajustar, 100 %, acercar y alejar, con desplazamiento.
 - **Exportar**: guarda un JPG en `editadas/`. Los originales no se modifican.
 
 ## Ramas

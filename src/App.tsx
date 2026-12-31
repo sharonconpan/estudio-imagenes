@@ -10,6 +10,7 @@ import { useExport } from './hooks/useExport';
 import { useFolder } from './hooks/useFolder';
 import { usePhotoImage } from './hooks/usePhotoImage';
 import { usePreview } from './hooks/usePreview';
+import { useZoom } from './hooks/useZoom';
 import { INITIAL } from './lib/edit';
 
 export default function App() {
@@ -20,7 +21,8 @@ export default function App() {
   const { edit, update } = useEdits(folder.session, path);
   const image = usePhotoImage(current, folder.session, setStatus);
   const shown = useMemo(() => (original ? { ...INITIAL, rotation: edit.rotation } : edit), [original, edit]);
-  const canvas = usePreview(image, shown, 1600);
+  const zoom = useZoom(image, edit.rotation);
+  const canvas = usePreview(image, shown, zoom.maxSide);
   const { busy, exportCurrent } = useExport(setStatus);
 
   const select = (next: string) => {
@@ -59,7 +61,7 @@ export default function App() {
         onExport={() => root && image && exportCurrent(root, path, image, edit)}
       />
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
-      <Viewer image={image} canvas={canvas} placeholder={placeholder} />
+      <Viewer image={image} canvas={canvas} zoom={zoom} placeholder={placeholder} />
       <EditPanels edit={edit} disabled={!image} onChange={update} />
     </div>
   );
