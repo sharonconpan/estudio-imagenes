@@ -1,4 +1,5 @@
 import { Adjustments } from './adjust';
+import type { Rect } from './crop';
 import { INITIAL } from './edit';
 import { render } from './render';
 
@@ -34,9 +35,9 @@ export function autoLevels(data: Uint8ClampedArray): Levels {
   };
 }
 
-/** Niveles automáticos calculados sobre la imagen original, sin ediciones. */
-export function autoAdjust(image: ImageBitmap): Levels {
+/** Niveles automáticos calculados sobre los colores originales de la zona recortada. */
+export function autoAdjust(image: ImageBitmap, crop: Rect | null): Levels {
   const canvas = document.createElement('canvas');
-  render(canvas, image, INITIAL, 512);
+  render(canvas, image, { ...INITIAL, crop }, 512);
   return autoLevels(canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data);
 }

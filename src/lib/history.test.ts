@@ -39,4 +39,11 @@ describe('historial', () => {
   });
   it('acepta cambios calculados a partir de la edición actual', () =>
     expect(commit(two, (e) => ({ exposure: e.exposure + 1 })).present.exposure).toBe(11));
+  it('trata el recorte como un paso y compara sus valores', () => {
+    const crop = { x: 1, y: 2, width: 30, height: 40 };
+    const cut = commit(two, { crop });
+    expect(commit(cut, { crop: { ...crop } })).toBe(cut);
+    expect(undo(cut).present.crop).toBeNull();
+    expect(redo(undo(cut)).present.crop).toEqual(crop);
+  });
 });

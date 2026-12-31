@@ -16,6 +16,7 @@ import { usePreview } from './hooks/usePreview';
 import { useShortcuts } from './hooks/useShortcuts';
 import { useZoom } from './hooks/useZoom';
 import { autoAdjust } from './lib/auto';
+import { outputSize } from './lib/crop';
 import { INITIAL, rotate } from './lib/edit';
 import { canvasHistogram, Histogram as HistogramData } from './lib/histogram';
 
@@ -27,8 +28,11 @@ export default function App() {
   const dragging = useFolderDrop(folder.load, setStatus);
   const { edit, update, endGesture, undo, redo, canUndo, canRedo } = useEdits(folder.session, path);
   const image = usePhotoImage(current, folder.session, setStatus);
-  const shown = useMemo(() => (original ? { ...INITIAL, rotation: edit.rotation } : edit), [original, edit]);
-  const zoom = useZoom(image, edit.rotation);
+  const shown = useMemo(
+    () => (original ? { ...INITIAL, rotation: edit.rotation, crop: edit.crop } : edit),
+    [original, edit],
+  );
+  const zoom = useZoom(image, image ? outputSize(image, shown) : null);
   const [histogram, setHistogram] = useState<HistogramData | null>(null);
   const onRender = useCallback((drawn: HTMLCanvasElement) => setHistogram(canvasHistogram(drawn)), []);
   const canvas = usePreview(image, shown, zoom.maxSide, onRender);
@@ -116,7 +120,7 @@ export default function App() {
             <button
               className="auto"
               disabled={!image}
-              onClick={() => image && update(autoAdjust(image))}
+              onClick={() => image && update(autoAdjust(image, edit.crop))}
               title="Calcula exposición y contraste a partir de la foto original"
             >
               Auto
