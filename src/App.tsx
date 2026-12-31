@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import EditPanels from './components/EditPanels';
 import EmptyState from './components/EmptyState';
-import { FolderIcon } from './components/icons';
+import { FolderIcon, RedoIcon, UndoIcon } from './components/icons';
 import PhotoList from './components/PhotoList';
 import Toolbar from './components/Toolbar';
 import Viewer from './components/Viewer';
@@ -86,7 +86,14 @@ export default function App() {
         onOriginal={setOriginal}
         onReset={() => update(INITIAL)}
         onExport={() => root && image && exportCurrent(root, path, image, edit)}
-      />
+      >
+        <button disabled={!image || !canUndo} onClick={undo} aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
+          <UndoIcon />
+        </button>
+        <button disabled={!image || !canRedo} onClick={redo} aria-label="Rehacer" title="Rehacer (Ctrl+Y o Ctrl+Shift+Z)">
+          <RedoIcon />
+        </button>
+      </Toolbar>
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
       <Viewer image={image} canvas={canvas} zoom={zoom} placeholder={placeholder} />
       <EditPanels edit={edit} disabled={!image} onChange={update} onGestureEnd={endGesture} />
