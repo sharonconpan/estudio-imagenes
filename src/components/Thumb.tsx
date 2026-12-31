@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Photo } from './lib/folder';
+import { Photo } from '../lib/folder';
 
 /** Miniatura que solo lee el archivo cuando está visible. */
 export default function Thumb({ photo, active, onSelect }: { photo: Photo; active: boolean; onSelect: () => void }) {
@@ -30,8 +30,8 @@ export default function Thumb({ photo, active, onSelect }: { photo: Photo; activ
   }, [photo.path]);
 
   return (
-    <button ref={ref} className={active ? 'thumb active' : 'thumb'} onClick={onSelect} title={photo.path}>
-      {url && <img src={url} alt="" />}
+    <button ref={ref} className={active ? 'thumb active' : 'thumb'} onClick={onSelect} title={photo.path} aria-current={active || undefined}>
+      {url && <img src={url} alt="" draggable={false} />}
       <span>{photo.path}</span>
     </button>
   );
