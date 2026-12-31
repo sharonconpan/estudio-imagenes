@@ -63,6 +63,7 @@ kbd { padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2p
 .histogram .channel-r { fill: #c0453f; }
 .histogram .channel-g { fill: #3f9e52; }
 .histogram .channel-b { fill: #3f68c9; }
+.auto { width: 100%; margin-top: 10px; }
 .preset[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .slider { display: block; }
 .slider + .slider { margin-top: 14px; }

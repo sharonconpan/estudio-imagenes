@@ -15,6 +15,7 @@ import { usePhotoImage } from './hooks/usePhotoImage';
 import { usePreview } from './hooks/usePreview';
 import { useShortcuts } from './hooks/useShortcuts';
 import { useZoom } from './hooks/useZoom';
+import { autoAdjust } from './lib/auto';
 import { INITIAL, rotate } from './lib/edit';
 import { canvasHistogram, Histogram as HistogramData } from './lib/histogram';
 
@@ -112,6 +113,14 @@ export default function App() {
         header={
           <Panel title="Histograma">
             <Histogram data={image ? histogram : null} />
+            <button
+              className="auto"
+              disabled={!image}
+              onClick={() => image && update(autoAdjust(image))}
+              title="Calcula exposición y contraste a partir de la foto original"
+            >
+              Auto
+            </button>
           </Panel>
         }
       />
