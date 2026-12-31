@@ -1,0 +1,24 @@
+# Estudio de imágenes
+
+Editor básico de imágenes que funciona en el navegador. Las fotos no salen de tu equipo.
+
+## Uso
+
+```bash
+npm install
+npm run dev
+```
+
+Requiere Chrome o Edge (File System Access API).
+
+- **Abrir carpeta**: carga las imágenes, incluidas las subcarpetas, y detecta las nuevas.
+- Ajustes: exposición, contraste, saturación, temperatura y giro.
+- **Exportar**: guarda un JPG en `editadas/`. Los originales no se modifican.
+
+## Ramas
+
+- `main`: versiones estables.
+- `develop`: integración.
+- `feature/*`: una por funcionalidad, a partir de `develop`.
+
+Commits con el formato [Conventional Commits](https://www.conventionalcommits.org/).
