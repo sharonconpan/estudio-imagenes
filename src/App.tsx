@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import EditPanels from './components/EditPanels';
 import EmptyState from './components/EmptyState';
-import { FolderIcon } from './components/icons';
+import { FolderIcon, RedoIcon, UndoIcon } from './components/icons';
 import PhotoList from './components/PhotoList';
 import Toolbar from './components/Toolbar';
 import Viewer from './components/Viewer';
@@ -21,7 +21,7 @@ export default function App() {
   const folder = useFolder(setStatus);
   const { root, photos, current, path } = folder;
   const dragging = useFolderDrop(folder.load, setStatus);
-  const { edit, update } = useEdits(folder.session, path);
+  const { edit, update, endGesture, undo, redo, canUndo, canRedo } = useEdits(folder.session, path);
   const image = usePhotoImage(current, folder.session, setStatus);
   const shown = useMemo(() => (original ? { ...INITIAL, rotation: edit.rotation } : edit), [original, edit]);
   const zoom = useZoom(image, edit.rotation);
@@ -45,6 +45,9 @@ export default function App() {
   useShortcuts({
     arrowleft: { press: () => step(-1), repeat: true },
     arrowright: { press: () => step(1), repeat: true },
+    'mod+z': { press: withImage(undo), repeat: true },
+    'mod+y': { press: withImage(redo), repeat: true },
+    'mod+shift+z': { press: withImage(redo), repeat: true },
     r: { press: withImage(() => update((e) => rotate(e, 90))) },
     0: { press: withImage(() => update(INITIAL)) },
     '\\': { press: withImage(() => setOriginal(true)), release: () => setOriginal(false) },
@@ -70,7 +73,7 @@ export default function App() {
       <p>Tus fotos no salen de tu equipo. Las copias editadas se guardan en editadas/.</p>
       <p>
         Atajos: <kbd>←</kbd> <kbd>→</kbd> cambiar de foto, <kbd>R</kbd> girar, <kbd>0</kbd> restablecer,{' '}
-        <kbd>\</kbd> ver original, <kbd>+</kbd> <kbd>-</kbd> zoom.
+        <kbd>\</kbd> ver original, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer.
       </p>
       {openButton}
     </EmptyState>
@@ -86,10 +89,17 @@ export default function App() {
         onOriginal={setOriginal}
         onReset={() => update(INITIAL)}
         onExport={() => root && image && exportCurrent(root, path, image, edit)}
-      />
+      >
+        <button disabled={!image || !canUndo} onClick={undo} aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
+          <UndoIcon />
+        </button>
+        <button disabled={!image || !canRedo} onClick={redo} aria-label="Rehacer" title="Rehacer (Ctrl+Y o Ctrl+Shift+Z)">
+          <RedoIcon />
+        </button>
+      </Toolbar>
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
       <Viewer image={image} canvas={canvas} zoom={zoom} placeholder={placeholder} />
-      <EditPanels edit={edit} disabled={!image} onChange={update} />
+      <EditPanels edit={edit} disabled={!image} onChange={update} onGestureEnd={endGesture} />
       {dragging && <div className="drop-hint">Suelta la carpeta para abrirla</div>}
     </div>
   );

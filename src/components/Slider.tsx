@@ -3,12 +3,14 @@ interface Props {
   value: number;
   disabled: boolean;
   onChange: (value: number) => void;
+  /** Se llama al soltar el ratón o la tecla, y al perder el foco. */
+  onGestureEnd: () => void;
   /** Clase extra para el riel, por ejemplo un degradado. */
   track?: string;
 }
 
 /** Control de -100 a 100. Doble clic lo devuelve a cero. */
-export default function Slider({ label, value, disabled, onChange, track }: Props) {
+export default function Slider({ label, value, disabled, onChange, onGestureEnd, track }: Props) {
   return (
     <label className="slider">
       <span>
@@ -24,7 +26,15 @@ export default function Slider({ label, value, disabled, onChange, track }: Prop
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        onDoubleClick={() => onChange(0)}
+        onDoubleClick={() => {
+          onChange(0);
+          onGestureEnd();
+        }}
+        onPointerDown={onGestureEnd}
+        onPointerUp={onGestureEnd}
+        onPointerCancel={onGestureEnd}
+        onKeyUp={onGestureEnd}
+        onBlur={onGestureEnd}
       />
     </label>
   );
