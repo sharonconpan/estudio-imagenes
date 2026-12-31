@@ -21,6 +21,7 @@ Requiere Chrome o Edge (File System Access API).
 - **Zoom**: ajustar, 100 %, acercar y alejar, con desplazamiento.
 - Atajos: flechas izquierda y derecha cambian de foto, `R` gira, `0` restablece, `\` (mantener) muestra el original, `+` y `-` cambian el zoom.
 - **Exportar**: guarda un JPG en `editadas/`. Los originales no se modifican.
+- **Lote**: marca fotos en la lista (o **Seleccionar todas**) para pegarles los ajustes copiados o exportarlas una tras otra, sin sobrescribir archivos. **Aplicar a todas** lleva los ajustes de la foto actual a todas en un clic. Copiar incluye preajuste y ajustes, no el recorte ni el giro.
 
 ## Ramas
 
