@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
+import CropOverlay from './components/CropOverlay';
+import CropPanel from './components/CropPanel';
 import EditPanels from './components/EditPanels';
 import EmptyState from './components/EmptyState';
 import Histogram from './components/Histogram';
@@ -7,6 +9,7 @@ import Panel from './components/Panel';
 import PhotoList from './components/PhotoList';
 import Toolbar from './components/Toolbar';
 import Viewer from './components/Viewer';
+import { useCrop } from './hooks/useCrop';
 import { useEdits } from './hooks/useEdits';
 import { useExport } from './hooks/useExport';
 import { useFolder } from './hooks/useFolder';
@@ -16,6 +19,7 @@ import { usePreview } from './hooks/usePreview';
 import { useShortcuts } from './hooks/useShortcuts';
 import { useZoom } from './hooks/useZoom';
 import { autoAdjust } from './lib/auto';
+import { outputSize } from './lib/crop';
 import { INITIAL, rotate } from './lib/edit';
 import { canvasHistogram, Histogram as HistogramData } from './lib/histogram';
 
@@ -27,11 +31,17 @@ export default function App() {
   const dragging = useFolderDrop(folder.load, setStatus);
   const { edit, update, endGesture, undo, redo, canUndo, canRedo } = useEdits(folder.session, path);
   const image = usePhotoImage(current, folder.session, setStatus);
-  const shown = useMemo(() => (original ? { ...INITIAL, rotation: edit.rotation } : edit), [original, edit]);
-  const zoom = useZoom(image, edit.rotation);
+  const crop = useCrop(image, edit, update);
+  const cropping = crop.active;
+  // Al recortar se ve la foto entera; "ver original" conserva el giro y el recorte.
+  const shown = useMemo(() => {
+    const base = original ? { ...INITIAL, rotation: edit.rotation, crop: edit.crop } : edit;
+    return cropping ? { ...base, crop: null } : base;
+  }, [original, edit, cropping]);
+  const zoom = useZoom(image, image ? outputSize(image, shown) : null);
   const [histogram, setHistogram] = useState<HistogramData | null>(null);
   const onRender = useCallback((drawn: HTMLCanvasElement) => setHistogram(canvasHistogram(drawn)), []);
-  const canvas = usePreview(image, shown, zoom.maxSide, onRender);
+  const canvas = usePreview(image, shown, zoom.maxSide, cropping ? undefined : onRender);
   const { busy, exportCurrent } = useExport(setStatus);
 
   const select = (next: string) => {
@@ -47,15 +57,30 @@ export default function App() {
   const withImage = (action: () => void) => () => {
     if (image) action();
   };
+  // Las ediciones se bloquean además mientras hay un recorte sin aplicar.
+  const canEdit = !!image && !cropping;
+  const whenEditable = (action: () => void) => () => {
+    if (canEdit) action();
+  };
+  const startCrop = () => {
+    zoom.fit();
+    crop.start();
+  };
+  const endCrop = (action: () => void) => () => {
+    action();
+    zoom.fit();
+  };
+  const cropControls = { ...crop, apply: endCrop(crop.apply), cancel: endCrop(crop.cancel) };
 
   useShortcuts({
     arrowleft: { press: () => step(-1), repeat: true },
     arrowright: { press: () => step(1), repeat: true },
-    'mod+z': { press: withImage(undo), repeat: true },
-    'mod+y': { press: withImage(redo), repeat: true },
-    'mod+shift+z': { press: withImage(redo), repeat: true },
-    r: { press: withImage(() => update((e) => rotate(e, 90))) },
-    0: { press: withImage(() => update(INITIAL)) },
+    'mod+z': { press: whenEditable(undo), repeat: true },
+    'mod+y': { press: whenEditable(redo), repeat: true },
+    'mod+shift+z': { press: whenEditable(redo), repeat: true },
+    r: { press: whenEditable(() => update((e) => rotate(e, 90))) },
+    0: { press: whenEditable(() => update(INITIAL)) },
+    escape: { press: () => cropping && cropControls.cancel() },
     '\\': { press: withImage(() => setOriginal(true)), release: () => setOriginal(false) },
     '+': { press: withImage(zoom.zoomIn), repeat: true },
     '-': { press: withImage(zoom.zoomOut), repeat: true },
@@ -88,7 +113,7 @@ export default function App() {
   return (
     <div className="app">
       <Toolbar
-        hasImage={!!image}
+        hasImage={canEdit}
         busy={busy}
         status={status}
         onOpen={folder.openFolder}
@@ -96,32 +121,41 @@ export default function App() {
         onReset={() => update(INITIAL)}
         onExport={() => root && image && exportCurrent(root, path, image, edit)}
       >
-        <button disabled={!image || !canUndo} onClick={undo} aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
+        <button disabled={!canEdit || !canUndo} onClick={undo} aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
           <UndoIcon />
         </button>
-        <button disabled={!image || !canRedo} onClick={redo} aria-label="Rehacer" title="Rehacer (Ctrl+Y o Ctrl+Shift+Z)">
+        <button disabled={!canEdit || !canRedo} onClick={redo} aria-label="Rehacer" title="Rehacer (Ctrl+Y o Ctrl+Shift+Z)">
           <RedoIcon />
         </button>
       </Toolbar>
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
-      <Viewer image={image} canvas={canvas} zoom={zoom} placeholder={placeholder} />
+      <Viewer
+        image={image}
+        canvas={canvas}
+        zoom={zoom}
+        placeholder={placeholder}
+        overlay={cropping && <CropOverlay crop={crop} />}
+      />
       <EditPanels
         edit={edit}
-        disabled={!image}
+        disabled={!canEdit}
         onChange={update}
         onGestureEnd={endGesture}
         header={
-          <Panel title="Histograma">
-            <Histogram data={image ? histogram : null} />
-            <button
-              className="auto"
-              disabled={!image}
-              onClick={() => image && update(autoAdjust(image))}
-              title="Calcula exposición y contraste a partir de la foto original"
-            >
-              Auto
-            </button>
-          </Panel>
+          <>
+            <Panel title="Histograma">
+              <Histogram data={image ? histogram : null} />
+              <button
+                className="wide"
+                disabled={!canEdit}
+                onClick={() => image && update(autoAdjust(image, edit.crop))}
+                title="Calcula exposición y contraste a partir de la foto original"
+              >
+                Auto
+              </button>
+            </Panel>
+            <CropPanel crop={cropControls} disabled={!image} onStart={startCrop} />
+          </>
         }
       />
       {dragging && <div className="drop-hint">Suelta la carpeta para abrirla</div>}

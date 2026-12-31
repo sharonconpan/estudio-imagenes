@@ -1,3 +1,4 @@
+import { sameRect } from './crop';
 import { Edit, EditChange, INITIAL } from './edit';
 
 /** Historial de una foto. present es la edición que se ve. */
@@ -11,7 +12,8 @@ export interface History {
 
 export const EMPTY_HISTORY: History = { past: [], present: INITIAL, future: [], group: null };
 
-const same = (a: Edit, b: Edit) => (Object.keys(a) as (keyof Edit)[]).every((key) => a[key] === b[key]);
+const same = (a: Edit, b: Edit) =>
+  (Object.keys(a) as (keyof Edit)[]).every((key) => (key === 'crop' ? sameRect(a.crop, b.crop) : a[key] === b[key]));
 
 export function commit(history: History, change: EditChange, group: string | null = null): History {
   const { past, present } = history;
