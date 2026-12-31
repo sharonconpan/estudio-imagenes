@@ -21,7 +21,7 @@ export default function App() {
   const folder = useFolder(setStatus);
   const { root, photos, current, path } = folder;
   const dragging = useFolderDrop(folder.load, setStatus);
-  const { edit, update } = useEdits(folder.session, path);
+  const { edit, update, endGesture, undo, redo, canUndo, canRedo } = useEdits(folder.session, path);
   const image = usePhotoImage(current, folder.session, setStatus);
   const shown = useMemo(() => (original ? { ...INITIAL, rotation: edit.rotation } : edit), [original, edit]);
   const zoom = useZoom(image, edit.rotation);
@@ -89,7 +89,7 @@ export default function App() {
       />
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
       <Viewer image={image} canvas={canvas} zoom={zoom} placeholder={placeholder} />
-      <EditPanels edit={edit} disabled={!image} onChange={update} />
+      <EditPanels edit={edit} disabled={!image} onChange={update} onGestureEnd={endGesture} />
       {dragging && <div className="drop-hint">Suelta la carpeta para abrirla</div>}
     </div>
   );

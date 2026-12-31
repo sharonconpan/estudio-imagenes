@@ -32,12 +32,13 @@ const GROUPS: { title: string; sliders: SliderConfig[] }[] = [
 interface Props {
   edit: Edit;
   disabled: boolean;
-  onChange: (change: EditChange) => void;
+  onChange: (change: EditChange, group?: string) => void;
+  onGestureEnd: () => void;
   /** Paneles adicionales, debajo de Transformar. */
   children?: ReactNode;
 }
 
-export default function EditPanels({ edit, disabled, onChange, children }: Props) {
+export default function EditPanels({ edit, disabled, onChange, onGestureEnd, children }: Props) {
   // Sin foto cargada no se marca ninguno.
   const active = disabled ? undefined : activePreset(edit);
   return (
@@ -66,7 +67,8 @@ export default function EditPanels({ edit, disabled, onChange, children }: Props
               track={track}
               value={edit[key]}
               disabled={disabled}
-              onChange={(value) => onChange({ [key]: value })}
+              onChange={(value) => onChange({ [key]: value }, key)}
+              onGestureEnd={onGestureEnd}
             />
           ))}
         </Panel>
