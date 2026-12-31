@@ -58,7 +58,7 @@ export default function EditPanels({ edit, disabled, onChange, children }: Props
           <button disabled={disabled} onClick={() => onChange((e) => rotate(e, -90))}>
             <RotateLeftIcon /> Izquierda
           </button>
-          <button disabled={disabled} onClick={() => onChange((e) => rotate(e, 90))}>
+          <button disabled={disabled} onClick={() => onChange((e) => rotate(e, 90))} title="Girar a la derecha (R)">
             <RotateRightIcon /> Derecha
           </button>
         </div>

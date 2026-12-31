@@ -27,11 +27,11 @@ export default function Toolbar(props: Props) {
         onPointerUp={() => onOriginal(false)}
         onPointerLeave={() => onOriginal(false)}
         onPointerCancel={() => onOriginal(false)}
-        title="Mantén pulsado para comparar"
+        title="Mantén pulsado para comparar (\)"
       >
         <EyeIcon /> Ver original
       </button>
-      <button disabled={!hasImage} onClick={onReset}>
+      <button disabled={!hasImage} onClick={onReset} title="Restablecer (0)">
         <ResetIcon /> Restablecer
       </button>
       {children}

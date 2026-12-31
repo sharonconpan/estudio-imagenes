@@ -11,8 +11,9 @@ import { useFolder } from './hooks/useFolder';
 import { useFolderDrop } from './hooks/useFolderDrop';
 import { usePhotoImage } from './hooks/usePhotoImage';
 import { usePreview } from './hooks/usePreview';
+import { useShortcuts } from './hooks/useShortcuts';
 import { useZoom } from './hooks/useZoom';
-import { INITIAL } from './lib/edit';
+import { INITIAL, rotate } from './lib/edit';
 
 export default function App() {
   const [original, setOriginal] = useState(false);
@@ -32,6 +33,25 @@ export default function App() {
     setStatus('');
   };
 
+  const step = (offset: number) => {
+    const next = photos[photos.findIndex((p) => p.path === path) + offset];
+    if (next) select(next.path);
+  };
+  // Los que modifican o miran la foto no hacen nada hasta que está cargada.
+  const withImage = (action: () => void) => () => {
+    if (image) action();
+  };
+
+  useShortcuts({
+    arrowleft: { press: () => step(-1), repeat: true },
+    arrowright: { press: () => step(1), repeat: true },
+    r: { press: withImage(() => update((e) => rotate(e, 90))) },
+    0: { press: withImage(() => update(INITIAL)) },
+    '\\': { press: withImage(() => setOriginal(true)), release: () => setOriginal(false) },
+    '+': { press: withImage(zoom.zoomIn), repeat: true },
+    '-': { press: withImage(zoom.zoomOut), repeat: true },
+  });
+
   const openButton = (
     <button className="primary" onClick={folder.openFolder}>
       <FolderIcon /> Abrir carpeta
@@ -48,6 +68,10 @@ export default function App() {
     <EmptyState title="Abre una carpeta para empezar">
       <p>También puedes arrastrarla y soltarla aquí.</p>
       <p>Tus fotos no salen de tu equipo. Las copias editadas se guardan en editadas/.</p>
+      <p>
+        Atajos: <kbd>←</kbd> <kbd>→</kbd> cambiar de foto, <kbd>R</kbd> girar, <kbd>0</kbd> restablecer,{' '}
+        <kbd>\</kbd> ver original, <kbd>+</kbd> <kbd>-</kbd> zoom.
+      </p>
       {openButton}
     </EmptyState>
   );

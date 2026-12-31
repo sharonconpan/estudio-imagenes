@@ -14,6 +14,7 @@ Requiere Chrome o Edge (File System Access API).
 - **Abrir carpeta**: carga las imágenes, incluidas las subcarpetas, y detecta las nuevas. También se puede arrastrar y soltar la carpeta en la ventana.
 - Ajustes: exposición, contraste, saturación, temperatura y giro.
 - **Zoom**: ajustar, 100 %, acercar y alejar, con desplazamiento.
+- Atajos: flechas izquierda y derecha cambian de foto, `R` gira, `0` restablece, `\` (mantener) muestra el original, `+` y `-` cambian el zoom.
 - **Exportar**: guarda un JPG en `editadas/`. Los originales no se modifican.
 
 ## Ramas
