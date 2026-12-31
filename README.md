@@ -2,14 +2,51 @@
 
 Editor básico de imágenes que funciona en el navegador. Las fotos no salen de tu equipo.
 
-## Uso
+![Editor con una foto abierta](docs/capturas/editor.png)
+
+| Filtros | Recorte |
+|---|---|
+| ![Panel de filtros con miniaturas](docs/capturas/filtros.png) | ![Recorte con proporciones](docs/capturas/recorte.png) |
+
+<details>
+<summary>Pantalla inicial</summary>
+
+![Pantalla inicial](docs/capturas/inicio.png)
+
+</details>
+
+**Tecnologías:** React, TypeScript, Vite, Canvas y File System Access API.
+
+## Requisitos
+
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) 22.12 o superior
+- Chrome o Edge
+
+## Primera instalación
 
 ```bash
+git clone https://github.com/sharonconpan/estudio-imagenes.git
+cd estudio-imagenes
 npm install
 npm run dev
 ```
 
-Requiere Chrome o Edge (File System Access API).
+La app se abre en el navegador, normalmente en http://localhost:5173.
+
+## Ejecutar después
+
+Con el proyecto ya clonado e instalado, dentro de su carpeta:
+
+```bash
+npm run dev
+```
+
+Para detenerla, pulsa `Ctrl+C`. Si actualizaste el código con `git pull`, ejecuta antes `npm install`.
+
+Otros comandos: `npm test` (pruebas) y `npm run build` (compilación).
+
+## Funciones
 
 - **Abrir carpeta**: carga las imágenes, incluidas las subcarpetas, y detecta las nuevas. También se puede arrastrar y soltar la carpeta en la ventana.
 - Ajustes: exposición, contraste, saturación, temperatura y giro.
