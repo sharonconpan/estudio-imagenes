@@ -1,37 +1,44 @@
 import { ReactNode } from 'react';
+import { ExportIcon, EyeIcon, FolderIcon, ResetIcon } from './icons';
 
 interface Props {
   hasImage: boolean;
   busy: boolean;
   status: string;
   onOpen: () => void;
-  onRotate: (degrees: number) => void;
   onOriginal: (show: boolean) => void;
   onReset: () => void;
   onExport: () => void;
-  /** Acciones adicionales, antes del mensaje de estado. */
+  /** Acciones adicionales, junto a Restablecer. */
   children?: ReactNode;
 }
 
 export default function Toolbar(props: Props) {
-  const { hasImage, busy, status, onOpen, onRotate, onOriginal, onReset, onExport, children } = props;
+  const { hasImage, busy, status, onOpen, onOriginal, onReset, onExport, children } = props;
   return (
     <header>
-      <button className="primary" onClick={onOpen}>Abrir carpeta</button>
-      <button disabled={!hasImage} onClick={() => onRotate(-90)}>⟲ Girar</button>
-      <button disabled={!hasImage} onClick={() => onRotate(90)}>⟳ Girar</button>
+      <h1>Estudio de imágenes</h1>
+      <button onClick={onOpen}>
+        <FolderIcon /> Abrir carpeta
+      </button>
       <button
         disabled={!hasImage}
         onPointerDown={() => onOriginal(true)}
         onPointerUp={() => onOriginal(false)}
         onPointerLeave={() => onOriginal(false)}
+        onPointerCancel={() => onOriginal(false)}
+        title="Mantén pulsado para comparar"
       >
-        Ver original
+        <EyeIcon /> Ver original
       </button>
-      <button disabled={!hasImage} onClick={onReset}>Restablecer</button>
-      <button disabled={!hasImage || busy} onClick={onExport}>{busy ? 'Exportando…' : 'Exportar JPG'}</button>
+      <button disabled={!hasImage} onClick={onReset}>
+        <ResetIcon /> Restablecer
+      </button>
       {children}
       <span role="status">{status}</span>
+      <button className="primary" disabled={!hasImage || busy} onClick={onExport}>
+        <ExportIcon /> {busy ? 'Exportando…' : 'Exportar JPG'}
+      </button>
     </header>
   );
 }

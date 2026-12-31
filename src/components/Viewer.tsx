@@ -1,15 +1,12 @@
-import { RefObject } from 'react';
+import { ReactNode, RefObject } from 'react';
 
 interface Props {
   image: ImageBitmap | null;
-  loading: boolean;
   canvas: RefObject<HTMLCanvasElement | null>;
+  /** Contenido cuando no hay imagen que mostrar. */
+  placeholder: ReactNode;
 }
 
-export default function Viewer({ image, loading, canvas }: Props) {
-  return (
-    <main>
-      {image ? <canvas ref={canvas} /> : <p>{loading ? 'Cargando…' : 'Abre una carpeta para empezar.'}</p>}
-    </main>
-  );
+export default function Viewer({ image, canvas, placeholder }: Props) {
+  return <main>{image ? <canvas ref={canvas} aria-label="Vista previa" /> : placeholder}</main>;
 }

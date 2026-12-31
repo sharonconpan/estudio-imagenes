@@ -30,7 +30,7 @@ export default function Thumb({ photo, active, onSelect }: { photo: Photo; activ
   }, [photo.path]);
 
   return (
-    <button ref={ref} className={active ? 'thumb active' : 'thumb'} onClick={onSelect} title={photo.path}>
+    <button ref={ref} className={active ? 'thumb active' : 'thumb'} onClick={onSelect} title={photo.path} aria-current={active || undefined}>
       {url && <img src={url} alt="" />}
       <span>{photo.path}</span>
     </button>

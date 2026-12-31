@@ -3,15 +3,22 @@ interface Props {
   value: number;
   disabled: boolean;
   onChange: (value: number) => void;
+  /** Clase extra para el riel, por ejemplo un degradado. */
+  track?: string;
 }
 
 /** Control de -100 a 100. Doble clic lo devuelve a cero. */
-export default function Slider({ label, value, disabled, onChange }: Props) {
+export default function Slider({ label, value, disabled, onChange, track }: Props) {
   return (
-    <label>
-      <span>{label} <b>{value}</b></span>
+    <label className="slider">
+      <span>
+        {label} <output>{value > 0 ? `+${value}` : value}</output>
+      </span>
       <input
         type="range"
+        className={track}
+        aria-label={label}
+        title="Doble clic para volver a cero"
         min={-100}
         max={100}
         value={value}

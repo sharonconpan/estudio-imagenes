@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import EditPanels from './components/EditPanels';
+import EmptyState from './components/EmptyState';
+import { FolderIcon } from './components/icons';
 import PhotoList from './components/PhotoList';
 import Toolbar from './components/Toolbar';
 import Viewer from './components/Viewer';
@@ -8,7 +10,7 @@ import { useExport } from './hooks/useExport';
 import { useFolder } from './hooks/useFolder';
 import { usePhotoImage } from './hooks/usePhotoImage';
 import { usePreview } from './hooks/usePreview';
-import { INITIAL, rotate } from './lib/edit';
+import { INITIAL } from './lib/edit';
 
 export default function App() {
   const [original, setOriginal] = useState(false);
@@ -26,6 +28,25 @@ export default function App() {
     setStatus('');
   };
 
+  const openButton = (
+    <button className="primary" onClick={folder.openFolder}>
+      <FolderIcon /> Abrir carpeta
+    </button>
+  );
+  const placeholder = current ? (
+    <p className="loading">Cargando…</p>
+  ) : root ? (
+    <EmptyState title="No hay imágenes en esta carpeta">
+      <p>Añade fotos JPG, PNG, WebP, GIF, BMP o AVIF, o abre otra carpeta. Las nuevas aparecen solas.</p>
+      {openButton}
+    </EmptyState>
+  ) : (
+    <EmptyState title="Abre una carpeta para empezar">
+      <p>Tus fotos no salen de tu equipo. Las copias editadas se guardan en editadas/.</p>
+      {openButton}
+    </EmptyState>
+  );
+
   return (
     <div className="app">
       <Toolbar
@@ -33,13 +54,12 @@ export default function App() {
         busy={busy}
         status={status}
         onOpen={folder.openFolder}
-        onRotate={(degrees) => update((e) => rotate(e, degrees))}
         onOriginal={setOriginal}
         onReset={() => update(INITIAL)}
         onExport={() => root && image && exportCurrent(root, path, image, edit)}
       />
       <PhotoList photos={photos} path={path} session={folder.session} onSelect={select} />
-      <Viewer image={image} loading={!!current} canvas={canvas} />
+      <Viewer image={image} canvas={canvas} placeholder={placeholder} />
       <EditPanels edit={edit} disabled={!image} onChange={update} />
     </div>
   );
