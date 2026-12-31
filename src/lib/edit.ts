@@ -15,3 +15,9 @@ export type EditChange = Partial<Edit> | ((edit: Edit) => Partial<Edit>);
 export const rotate = (edit: Edit, degrees: number): Partial<Edit> => ({
   rotation: (edit.rotation + degrees + 360) % 360,
 });
+
+/** Lo que se copia de una foto a otra: preajuste y ajustes, sin recorte ni giro. */
+export type Look = Adjustments;
+
+export const pickLook = (edit: Edit): Look =>
+  Object.fromEntries((Object.keys(NEUTRAL) as (keyof Adjustments)[]).map((key) => [key, edit[key]])) as unknown as Look;
