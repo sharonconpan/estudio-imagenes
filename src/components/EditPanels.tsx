@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Adjustments } from '../lib/adjust';
 import { Edit, EditChange, rotate } from '../lib/edit';
+import { activePreset, PRESETS } from '../lib/presets';
 import { RotateLeftIcon, RotateRightIcon } from './icons';
 import Panel from './Panel';
 import Slider from './Slider';
@@ -37,8 +38,25 @@ interface Props {
 }
 
 export default function EditPanels({ edit, disabled, onChange, children }: Props) {
+  // Sin foto cargada no se marca ninguno.
+  const active = disabled ? undefined : activePreset(edit);
   return (
     <aside aria-label="Ajustes">
+      <Panel title="Preajustes">
+        <div className="button-row">
+          {PRESETS.map((preset) => (
+            <button
+              key={preset.name}
+              className="preset"
+              disabled={disabled}
+              aria-pressed={preset === active}
+              onClick={() => onChange(preset.values)}
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
+      </Panel>
       {GROUPS.map((group) => (
         <Panel key={group.title} title={group.title}>
           {group.sliders.map(({ key, label, track }) => (
