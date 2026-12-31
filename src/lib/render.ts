@@ -1,17 +1,19 @@
-import { Adjustments, applyAdjustments } from './adjust';
+import { fullRect } from './crop';
+import { Edit } from './edit';
+import { applyColors } from './filters';
 
-/** Dibuja la imagen girada y ajustada. maxSide limita el tamaño de la vista previa. */
+/** Dibuja la imagen recortada, volteada, girada y ajustada. maxSide limita el tamaño de la vista previa. */
 export function render(
   canvas: HTMLCanvasElement,
   image: ImageBitmap,
-  adjustments: Adjustments,
-  rotation: number,
+  edit: Edit,
   maxSide = Infinity,
 ): void {
-  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-  const w = Math.max(1, Math.round(image.width * scale));
-  const h = Math.max(1, Math.round(image.height * scale));
-  const sideways = rotation % 180 !== 0;
+  const source = edit.crop ?? fullRect(image);
+  const scale = Math.min(1, maxSide / Math.max(source.width, source.height));
+  const w = Math.max(1, Math.round(source.width * scale));
+  const h = Math.max(1, Math.round(source.height * scale));
+  const sideways = edit.rotation % 180 !== 0;
   canvas.width = sideways ? h : w;
   canvas.height = sideways ? w : h;
 
@@ -19,10 +21,11 @@ export function render(
   ctx.fillStyle = '#fff'; // JPG no admite transparencia
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.rotate((rotation * Math.PI) / 180);
-  ctx.drawImage(image, -w / 2, -h / 2, w, h);
+  ctx.rotate((edit.rotation * Math.PI) / 180);
+  ctx.scale(edit.flipX ? -1 : 1, edit.flipY ? -1 : 1);
+  ctx.drawImage(image, source.x, source.y, source.width, source.height, -w / 2, -h / 2, w, h);
 
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  applyAdjustments(pixels.data, adjustments);
+  applyColors(pixels.data, canvas.width, canvas.height, edit);
   ctx.putImageData(pixels, 0, 0);
 }

@@ -1,166 +1,203 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Adjustments, NEUTRAL } from './lib/adjust';
-import { Photo, saveCopy, scanFolder } from './lib/folder';
-import { render } from './lib/render';
-import Thumb from './Thumb';
-
-interface Edit extends Adjustments {
-  rotation: number;
-}
-
-const INITIAL: Edit = { ...NEUTRAL, rotation: 0 };
-
-const SLIDERS: [keyof Adjustments, string][] = [
-  ['exposure', 'Exposición'],
-  ['contrast', 'Contraste'],
-  ['saturation', 'Saturación'],
-  ['temperature', 'Temperatura'],
-];
+import { useCallback, useMemo, useState } from 'react';
+import CropOverlay from './components/CropOverlay';
+import CropPanel from './components/CropPanel';
+import BatchBar from './components/BatchBar';
+import EditPanels from './components/EditPanels';
+import EmptyState from './components/EmptyState';
+import Histogram from './components/Histogram';
+import { FolderIcon, RedoIcon, UndoIcon } from './components/icons';
+import Panel from './components/Panel';
+import PhotoList from './components/PhotoList';
+import Toolbar from './components/Toolbar';
+import Viewer from './components/Viewer';
+import { useCrop } from './hooks/useCrop';
+import { useEdits } from './hooks/useEdits';
+import { useExport } from './hooks/useExport';
+import { useFolder } from './hooks/useFolder';
+import { useFolderDrop } from './hooks/useFolderDrop';
+import { useSelection } from './hooks/useSelection';
+import { usePhotoImage } from './hooks/usePhotoImage';
+import { usePreview } from './hooks/usePreview';
+import { useShortcuts } from './hooks/useShortcuts';
+import { useZoom } from './hooks/useZoom';
+import { autoAdjust } from './lib/auto';
+import { photoCount } from './lib/batch';
+import { outputSize } from './lib/crop';
+import { applyLook, INITIAL, Look, pickLook, rotate } from './lib/edit';
+import { canvasHistogram, Histogram as HistogramData } from './lib/histogram';
 
 export default function App() {
-  const [root, setRoot] = useState<FileSystemDirectoryHandle | null>(null);
-  const [photos, setPhotos] = useState<Photo[]>([]);
-  const [path, setPath] = useState('');
-  const [image, setImage] = useState<ImageBitmap | null>(null);
-  const [edits, setEdits] = useState<Record<string, Edit>>({});
   const [original, setOriginal] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const folder = useFolder(setStatus);
+  const { root, photos, current, path } = folder;
+  const dragging = useFolderDrop(folder.load, setStatus);
+  const { edit, editOf, update, updateMany, endGesture, undo, redo, canUndo, canRedo } = useEdits(folder.session, path);
+  const image = usePhotoImage(current, folder.session, setStatus);
+  const crop = useCrop(image, edit, update);
+  const cropping = crop.active;
+  // Al recortar se ve la foto entera; "ver original" conserva el giro, el espejo y el recorte.
+  const shown = useMemo(() => {
+    const { rotation, flipX, flipY, crop } = edit;
+    const base = original ? { ...INITIAL, rotation, flipX, flipY, crop } : edit;
+    return cropping ? { ...base, crop: null } : base;
+  }, [original, edit, cropping]);
+  const zoom = useZoom(image, image ? outputSize(image, shown) : null);
+  const [histogram, setHistogram] = useState<HistogramData | null>(null);
+  const onRender = useCallback((drawn: HTMLCanvasElement) => setHistogram(canvasHistogram(drawn)), []);
+  const canvas = usePreview(image, shown, zoom.maxSide, cropping ? undefined : onRender);
+  const { busy, progress, exportCurrent, exportMany } = useExport(setStatus);
+  const selection = useSelection(folder.session, photos);
+  const [copied, setCopied] = useState<Look | null>(null);
+  const [withMirror, setWithMirror] = useState(false);
 
-  const current = photos.find((p) => p.path === path);
-  const edit = edits[path] ?? INITIAL;
-  const update = (changes: Partial<Edit>) => setEdits((all) => ({ ...all, [path]: { ...edit, ...changes } }));
-
-  const openFolder = async () => {
-    const picker = (window as any).showDirectoryPicker;
-    if (!picker) return setStatus('Usa Chrome o Edge para abrir carpetas.');
-    try {
-      const dir: FileSystemDirectoryHandle = await picker();
-      setStatus('Leyendo carpeta…');
-      const found = await scanFolder(dir);
-      setRoot(dir);
-      setPhotos(found);
-      setEdits({});
-      setPath(found[0]?.path ?? '');
-      setStatus(found.length ? '' : 'La carpeta no tiene imágenes compatibles.');
-    } catch (e) {
-      if ((e as DOMException).name !== 'AbortError') setStatus(`No se pudo abrir: ${(e as Error).message}`);
-    }
+  const select = (next: string) => {
+    folder.select(next);
+    setStatus('');
   };
 
-  // Detecta fotos nuevas o eliminadas cada 5 s.
-  useEffect(() => {
-    if (!root) return;
-    let cancelled = false;
-    let timer: number;
-    const rescan = async () => {
-      try {
-        const found = await scanFolder(root);
-        if (cancelled) return;
-        setPhotos(found);
-        setPath((p) => (found.some((f) => f.path === p) ? p : (found[0]?.path ?? '')));
-      } catch (e) {
-        if (!cancelled) setStatus(`No se pudo releer la carpeta: ${(e as Error).message}`);
-      }
-      if (!cancelled) timer = window.setTimeout(rescan, 5000);
-    };
-    timer = window.setTimeout(rescan, 5000);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [root]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setImage(null);
-    if (!current) return;
-    current.handle
-      .getFile()
-      .then((file) => createImageBitmap(file))
-      .then((bitmap) => (cancelled ? bitmap.close() : setImage(bitmap)))
-      .catch(() => !cancelled && setStatus(`No se pudo leer ${current.path}`));
-    return () => {
-      cancelled = true;
-    };
-  }, [root, path]);
-
-  useEffect(() => () => image?.close(), [image]);
-
-  const draw = useCallback(() => {
-    if (!image || !canvas.current) return;
-    render(canvas.current, image, original ? NEUTRAL : edit, edit.rotation, 1600);
-  }, [image, edit, original]);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
-  }, [draw]);
-
-  const exportImage = async () => {
-    if (!root || !image || !current) return;
-    setBusy(true);
-    try {
-      const permission = await (root as any).requestPermission({ mode: 'readwrite' });
-      if (permission !== 'granted') return setStatus('Sin permiso de escritura.');
-      const full = document.createElement('canvas');
-      render(full, image, edit, edit.rotation);
-      const blob = await new Promise<Blob | null>((resolve) => full.toBlob(resolve, 'image/jpeg', 0.92));
-      if (!blob) throw new Error('la imagen es demasiado grande');
-      setStatus(`Guardado en ${await saveCopy(root, current.path, blob)}`);
-    } catch (e) {
-      setStatus(`No se pudo exportar: ${(e as Error).message}`);
-    } finally {
-      setBusy(false);
-    }
+  const step = (offset: number) => {
+    const next = photos[photos.findIndex((p) => p.path === path) + offset];
+    if (next) select(next.path);
   };
+  // Los que modifican o miran la foto no hacen nada hasta que está cargada.
+  const withImage = (action: () => void) => () => {
+    if (image) action();
+  };
+  // Las ediciones se bloquean además mientras hay un recorte sin aplicar.
+  const canEdit = !!image && !cropping;
+  const whenEditable = (action: () => void) => () => {
+    if (canEdit) action();
+  };
+  const startCrop = () => {
+    zoom.fit();
+    crop.start();
+  };
+  const endCrop = (action: () => void) => () => {
+    action();
+    zoom.fit();
+  };
+  const cropControls = { ...crop, apply: endCrop(crop.apply), cancel: endCrop(crop.cancel) };
+
+  useShortcuts({
+    arrowleft: { press: () => step(-1), repeat: true },
+    arrowright: { press: () => step(1), repeat: true },
+    'mod+z': { press: whenEditable(undo), repeat: true },
+    'mod+y': { press: whenEditable(redo), repeat: true },
+    'mod+shift+z': { press: whenEditable(redo), repeat: true },
+    r: { press: whenEditable(() => update((e) => rotate(e, 90))) },
+    0: { press: whenEditable(() => update(INITIAL)) },
+    escape: { press: () => cropping && cropControls.cancel() },
+    '\\': { press: withImage(() => setOriginal(true)), release: () => setOriginal(false) },
+    '+': { press: withImage(zoom.zoomIn), repeat: true },
+    '-': { press: withImage(zoom.zoomOut), repeat: true },
+  });
+
+  const copyLook = () => {
+    setCopied(pickLook(edit, withMirror));
+    setStatus(`Ajustes copiados de ${path}`);
+  };
+  const applyTo = (look: Look, targets: string[]) => {
+    updateMany(targets, applyLook(look));
+    setStatus(`Ajustes aplicados a ${photoCount(targets.length)}`);
+  };
+  const paste = () => {
+    const marked = selection.selected.map((p) => p.path);
+    if (copied) applyTo(copied, marked.length ? marked : [path]);
+  };
+  const exportSelected = () => {
+    if (root) exportMany(root, selection.selected.map((photo) => ({ photo, edit: editOf(photo.path) })));
+  };
+
+  const openButton = (
+    <button className="primary" onClick={folder.openFolder}>
+      <FolderIcon /> Abrir carpeta
+    </button>
+  );
+  const placeholder = current ? (
+    <p className="loading">Cargando…</p>
+  ) : root ? (
+    <EmptyState title="No hay imágenes en esta carpeta">
+      <p>Añade fotos JPG, PNG, WebP, GIF, BMP o AVIF, o abre otra carpeta. Las nuevas aparecen solas.</p>
+      {openButton}
+    </EmptyState>
+  ) : (
+    <EmptyState title="Abre una carpeta para empezar">
+      <p>También puedes arrastrarla y soltarla aquí.</p>
+      <p>Tus fotos no salen de tu equipo. Las copias editadas se guardan en editadas/.</p>
+      <p>
+        Atajos: <kbd>←</kbd> <kbd>→</kbd> cambiar de foto, <kbd>R</kbd> girar, <kbd>0</kbd> restablecer,{' '}
+        <kbd>\</kbd> ver original, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer.
+      </p>
+      {openButton}
+    </EmptyState>
+  );
 
   return (
     <div className="app">
-      <header>
-        <button className="primary" onClick={openFolder}>Abrir carpeta</button>
-        <button disabled={!image} onClick={() => update({ rotation: (edit.rotation + 270) % 360 })}>⟲ Girar</button>
-        <button disabled={!image} onClick={() => update({ rotation: (edit.rotation + 90) % 360 })}>⟳ Girar</button>
-        <button
-          disabled={!image}
-          onPointerDown={() => setOriginal(true)}
-          onPointerUp={() => setOriginal(false)}
-          onPointerLeave={() => setOriginal(false)}
-        >
-          Ver original
+      <Toolbar
+        hasImage={canEdit}
+        busy={busy}
+        status={status}
+        progress={progress}
+        onOpen={folder.openFolder}
+        onOriginal={setOriginal}
+        onReset={() => update(INITIAL)}
+        onExport={() => root && image && exportCurrent(root, path, image, edit)}
+      >
+        <button disabled={!canEdit || !canUndo} onClick={undo} aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
+          <UndoIcon />
         </button>
-        <button disabled={!image} onClick={() => update(INITIAL)}>Restablecer</button>
-        <button disabled={!image || busy} onClick={exportImage}>{busy ? 'Exportando…' : 'Exportar JPG'}</button>
-        <span role="status">{status}</span>
-      </header>
-
-      <nav aria-label="Imágenes">
-        {photos.map((p) => (
-          <Thumb key={`${root?.name}/${p.path}`} photo={p} active={p.path === path} onSelect={() => { setPath(p.path); setStatus(''); }} />
-        ))}
-      </nav>
-
-      <main>
-        {image ? <canvas ref={canvas} /> : <p>{current ? 'Cargando…' : 'Abre una carpeta para empezar.'}</p>}
-      </main>
-
-      <aside>
-        {SLIDERS.map(([key, label]) => (
-          <label key={key}>
-            <span>{label} <b>{edit[key]}</b></span>
-            <input
-              type="range"
-              min={-100}
-              max={100}
-              value={edit[key]}
-              disabled={!image}
-              onChange={(e) => update({ [key]: Number(e.target.value) })}
-              onDoubleClick={() => update({ [key]: 0 })}
-            />
-          </label>
-        ))}
-      </aside>
+        <button disabled={!canEdit || !canRedo} onClick={redo} aria-label="Rehacer" title="Rehacer (Ctrl+Y o Ctrl+Shift+Z)">
+          <RedoIcon />
+        </button>
+      </Toolbar>
+      <PhotoList photos={photos} path={path} session={folder.session} selection={selection} onSelect={select}>
+        <BatchBar
+          total={photos.length}
+          selection={selection}
+          canEdit={canEdit}
+          busy={busy}
+          hasCopy={!!copied}
+          onCopy={copyLook}
+          onPaste={paste}
+          onApplyAll={() => applyTo(pickLook(edit, withMirror), photos.map((p) => p.path))}
+          withMirror={withMirror}
+          onWithMirror={setWithMirror}
+          onExport={exportSelected}
+        />
+      </PhotoList>
+      <Viewer
+        image={image}
+        canvas={canvas}
+        zoom={zoom}
+        placeholder={placeholder}
+        overlay={cropping && <CropOverlay crop={crop} />}
+      />
+      <EditPanels
+        image={image}
+        edit={edit}
+        disabled={!canEdit}
+        onChange={update}
+        onGestureEnd={endGesture}
+        header={
+          <>
+            <Panel title="Histograma">
+              <Histogram data={image ? histogram : null} />
+              <button
+                className="wide"
+                disabled={!canEdit}
+                onClick={() => image && update(autoAdjust(image, edit.crop))}
+                title="Calcula exposición y contraste a partir de la foto original"
+              >
+                Auto
+              </button>
+            </Panel>
+            <CropPanel crop={cropControls} disabled={!image} onStart={startCrop} />
+          </>
+        }
+      />
+      {dragging && <div className="drop-hint">Suelta la carpeta para abrirla</div>}
     </div>
   );
 }
