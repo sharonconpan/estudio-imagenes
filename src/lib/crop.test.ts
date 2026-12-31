@@ -4,15 +4,25 @@ import { fitRatio, fromView, fullRect, moveRect, outputSize, resizeRect, toCrop,
 const image = { width: 400, height: 300 };
 const rect = { x: 10, y: 20, width: 100, height: 50 };
 
-describe('giro del recorte', () => {
+const at = (rotation: number, flipX = false, flipY = false) => ({ rotation, flipX, flipY });
+
+describe('giro y espejo del recorte', () => {
   it('coloca el marco sobre el mismo contenido al girar', () => {
-    expect(toView(rect, image, 90)).toEqual({ x: 230, y: 10, width: 50, height: 100 });
-    expect(toView(rect, image, 180)).toEqual({ x: 290, y: 230, width: 100, height: 50 });
-    expect(toView(rect, image, 270)).toEqual({ x: 20, y: 290, width: 50, height: 100 });
+    expect(toView(rect, image, at(90))).toEqual({ x: 230, y: 10, width: 50, height: 100 });
+    expect(toView(rect, image, at(180))).toEqual({ x: 290, y: 230, width: 100, height: 50 });
+    expect(toView(rect, image, at(270))).toEqual({ x: 20, y: 290, width: 50, height: 100 });
   });
-  it('se puede invertir en los cuatro giros', () => {
+  it('voltea antes de girar', () => {
+    expect(toView(rect, image, at(0, true))).toEqual({ x: 290, y: 20, width: 100, height: 50 });
+    expect(toView(rect, image, at(90, true))).toEqual({ x: 230, y: 290, width: 50, height: 100 });
+  });
+  it('se puede invertir con cualquier giro y espejo', () => {
     for (const rotation of [0, 90, 180, 270])
-      expect(fromView(toView(rect, image, rotation), image, rotation)).toEqual(rect);
+      for (const flipX of [false, true])
+        for (const flipY of [false, true]) {
+          const orientation = at(rotation, flipX, flipY);
+          expect(fromView(toView(rect, image, orientation), image, orientation)).toEqual(rect);
+        }
   });
   it('da el tamaño de salida recortado y girado', () => {
     expect(outputSize(image, { crop: null, rotation: 90 })).toEqual({ width: 300, height: 400 });
