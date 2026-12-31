@@ -3,6 +3,7 @@ export interface KeyPress {
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
+  shiftKey: boolean;
   altGraph: boolean;
 }
 
@@ -17,7 +18,7 @@ export interface FocusedControl {
 const NON_TEXT_INPUTS = ['range', 'checkbox', 'radio', 'button', 'submit', 'reset'];
 
 /**
- * Nombre del atajo pulsado (por ejemplo "r" o "mod+z"), o null si la tecla
+ * Nombre del atajo pulsado (por ejemplo "r", "mod+z" o "mod+shift+z"), o null si la tecla
  * pertenece al navegador o al control enfocado.
  */
 export function shortcutId(press: KeyPress, focused: FocusedControl): string | null {
@@ -33,5 +34,7 @@ export function shortcutId(press: KeyPress, focused: FocusedControl): string | n
   if (usesArrows && key.startsWith('Arrow')) return null;
 
   const mod = (press.ctrlKey || press.metaKey) && !altGr;
-  return (mod ? 'mod+' : '') + key.toLowerCase();
+  // Shift solo cuenta con Ctrl: sueltas, teclas como "+" ya lo necesitan para escribirse.
+  const prefix = mod ? (press.shiftKey ? 'mod+shift+' : 'mod+') : '';
+  return prefix + key.toLowerCase();
 }

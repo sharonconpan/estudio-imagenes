@@ -6,6 +6,7 @@ const press = (key: string, changes: Partial<KeyPress> = {}): KeyPress => ({
   ctrlKey: false,
   metaKey: false,
   altKey: false,
+  shiftKey: false,
   altGraph: false,
   ...changes,
 });
@@ -16,6 +17,11 @@ describe('shortcutId', () => {
   it('reconoce teclas sueltas', () => expect(shortcutId(press('R'), body)).toBe('r'));
   it('distingue los atajos con Ctrl para no pisar los del navegador', () =>
     expect(shortcutId(press('r', { ctrlKey: true }), body)).toBe('mod+r'));
+  it('distingue Ctrl+Shift+Z de Ctrl+Z, también con el deslizador enfocado', () => {
+    expect(shortcutId(press('Z', { ctrlKey: true, shiftKey: true }), range)).toBe('mod+shift+z');
+    expect(shortcutId(press('z', { ctrlKey: true }), range)).toBe('mod+z');
+    expect(shortcutId(press('+', { shiftKey: true }), body)).toBe('+');
+  });
   it('deja las flechas al deslizador enfocado', () => {
     expect(shortcutId(press('ArrowLeft'), range)).toBeNull();
     expect(shortcutId(press('r'), range)).toBe('r');

@@ -45,6 +45,9 @@ export default function App() {
   useShortcuts({
     arrowleft: { press: () => step(-1), repeat: true },
     arrowright: { press: () => step(1), repeat: true },
+    'mod+z': { press: withImage(undo), repeat: true },
+    'mod+y': { press: withImage(redo), repeat: true },
+    'mod+shift+z': { press: withImage(redo), repeat: true },
     r: { press: withImage(() => update((e) => rotate(e, 90))) },
     0: { press: withImage(() => update(INITIAL)) },
     '\\': { press: withImage(() => setOriginal(true)), release: () => setOriginal(false) },
@@ -70,7 +73,7 @@ export default function App() {
       <p>Tus fotos no salen de tu equipo. Las copias editadas se guardan en editadas/.</p>
       <p>
         Atajos: <kbd>←</kbd> <kbd>→</kbd> cambiar de foto, <kbd>R</kbd> girar, <kbd>0</kbd> restablecer,{' '}
-        <kbd>\</kbd> ver original, <kbd>+</kbd> <kbd>-</kbd> zoom.
+        <kbd>\</kbd> ver original, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer.
       </p>
       {openButton}
     </EmptyState>

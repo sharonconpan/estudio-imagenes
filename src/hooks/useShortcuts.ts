@@ -26,6 +26,7 @@ export function useShortcuts(shortcuts: Record<string, Shortcut>) {
           ctrlKey: e.ctrlKey,
           metaKey: e.metaKey,
           altKey: e.altKey,
+          shiftKey: e.shiftKey,
           altGraph: e.getModifierState('AltGraph'),
         },
         {
