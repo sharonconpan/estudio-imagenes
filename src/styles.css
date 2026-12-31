@@ -44,6 +44,14 @@ main { display: flex; flex-direction: column; align-items: center; justify-conte
 /* margin: auto centra sin recortar los bordes cuando hay desplazamiento. */
 .stage { position: relative; flex: none; margin: auto; }
 canvas { display: block; width: 100%; height: 100%; }
+/* La sombra del marco oscurece lo que queda fuera. */
+.crop { position: absolute; inset: 0; overflow: hidden; }
+.crop-frame { position: absolute; border: 1px solid #fff; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55); cursor: move; touch-action: none; }
+.crop-handle { position: absolute; width: 16px; height: 16px; border: 0 solid #fff; }
+.crop-handle.nw { top: 0; left: 0; border-width: 3px 0 0 3px; cursor: nwse-resize; }
+.crop-handle.ne { top: 0; right: 0; border-width: 3px 3px 0 0; cursor: nesw-resize; }
+.crop-handle.sw { bottom: 0; left: 0; border-width: 0 0 3px 3px; cursor: nesw-resize; }
+.crop-handle.se { right: 0; bottom: 0; border-width: 0 3px 3px 0; cursor: nwse-resize; }
 .zoom-bar { display: flex; align-self: stretch; justify-content: center; align-items: center; gap: 6px; padding: 8px; border-top: 1px solid var(--border); background: var(--surface); }
 .zoom-bar button { padding: 5px 10px; }
 .zoom-bar button[aria-pressed='true'] { border-color: var(--accent); }
@@ -63,7 +71,9 @@ kbd { padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2p
 .histogram .channel-r { fill: #c0453f; }
 .histogram .channel-g { fill: #3f9e52; }
 .histogram .channel-b { fill: #3f68c9; }
-.auto { width: 100%; margin-top: 10px; }
+.wide { width: 100%; margin-top: 10px; }
+.wide.first { margin-top: 0; }
+.crop-actions { margin-top: 10px; }
 .preset[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .slider { display: block; }
 .slider + .slider { margin-top: 14px; }
