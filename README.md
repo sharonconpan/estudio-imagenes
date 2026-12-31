@@ -13,6 +13,7 @@ Requiere Chrome o Edge (File System Access API).
 
 - **Abrir carpeta**: carga las imágenes, incluidas las subcarpetas, y detecta las nuevas. También se puede arrastrar y soltar la carpeta en la ventana.
 - Ajustes: exposición, contraste, saturación, temperatura y giro.
+- **Recorte**: libre, 1:1, 4:5 y 16:9. El marco se arrastra entero o por las esquinas; aplicar, o cancelar con `Esc`. La proporción se mide sobre la foto tal como se ve.
 - **Preajustes** de un clic; "Original" quita los ajustes y conserva el giro.
 - **Deshacer y rehacer** por foto, con botones o `Ctrl+Z`, `Ctrl+Y` y `Ctrl+Shift+Z`. Arrastrar un deslizador cuenta como un solo paso.
 - **Histograma** en vivo de los canales rojo, verde y azul.
