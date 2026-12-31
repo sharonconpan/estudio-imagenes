@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { Adjustments } from '../lib/adjust';
-import { Edit, EditChange, rotate } from '../lib/edit';
+import { Edit, EditChange, flip, rotate } from '../lib/edit';
 import { activePreset, PRESETS } from '../lib/presets';
-import { RotateLeftIcon, RotateRightIcon } from './icons';
+import { FlipHorizontalIcon, FlipVerticalIcon, RotateLeftIcon, RotateRightIcon } from './icons';
 import Panel from './Panel';
 import Slider from './Slider';
 
@@ -83,6 +83,12 @@ export default function EditPanels({ edit, disabled, onChange, onGestureEnd, hea
           </button>
           <button disabled={disabled} onClick={() => onChange((e) => rotate(e, 90))} title="Girar a la derecha (R)">
             <RotateRightIcon /> Derecha
+          </button>
+          <button disabled={disabled} onClick={() => onChange((e) => flip(e, 'horizontal'))} aria-label="Voltear horizontal" title="Voltear horizontal">
+            <FlipHorizontalIcon /> Horizontal
+          </button>
+          <button disabled={disabled} onClick={() => onChange((e) => flip(e, 'vertical'))} aria-label="Voltear vertical" title="Voltear vertical">
+            <FlipVerticalIcon /> Vertical
           </button>
         </div>
       </Panel>

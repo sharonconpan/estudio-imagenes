@@ -21,7 +21,7 @@ export function useCrop(image: ImageBitmap | null, edit: Edit, update: (change: 
     rect: draft?.rect ?? fullRect(bounds),
     ratio: draft?.ratio ?? null,
     start: () => {
-      if (image) setDraft({ image, ratio: null, rect: toView(edit.crop ?? fullRect(image), image, edit.rotation) });
+      if (image) setDraft({ image, ratio: null, rect: toView(edit.crop ?? fullRect(image), image, edit) });
     },
     setRect: (rect: Rect) => draft && setDraft({ ...draft, rect }),
     setRatio: (ratio: number | null) =>
@@ -33,7 +33,7 @@ export function useCrop(image: ImageBitmap | null, edit: Edit, update: (change: 
     },
     apply: () => {
       if (!draft) return;
-      update({ crop: toCrop(fromView(draft.rect, draft.image, edit.rotation), draft.image) });
+      update({ crop: toCrop(fromView(draft.rect, draft.image, edit), draft.image) });
       setDraft(null);
     },
     cancel: () => setDraft(null),

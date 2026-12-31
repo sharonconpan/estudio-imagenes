@@ -23,7 +23,7 @@ import { useZoom } from './hooks/useZoom';
 import { autoAdjust } from './lib/auto';
 import { photoCount } from './lib/batch';
 import { outputSize } from './lib/crop';
-import { INITIAL, Look, pickLook, rotate } from './lib/edit';
+import { applyLook, INITIAL, Look, pickLook, rotate } from './lib/edit';
 import { canvasHistogram, Histogram as HistogramData } from './lib/histogram';
 
 export default function App() {
@@ -36,9 +36,10 @@ export default function App() {
   const image = usePhotoImage(current, folder.session, setStatus);
   const crop = useCrop(image, edit, update);
   const cropping = crop.active;
-  // Al recortar se ve la foto entera; "ver original" conserva el giro y el recorte.
+  // Al recortar se ve la foto entera; "ver original" conserva el giro, el espejo y el recorte.
   const shown = useMemo(() => {
-    const base = original ? { ...INITIAL, rotation: edit.rotation, crop: edit.crop } : edit;
+    const { rotation, flipX, flipY, crop } = edit;
+    const base = original ? { ...INITIAL, rotation, flipX, flipY, crop } : edit;
     return cropping ? { ...base, crop: null } : base;
   }, [original, edit, cropping]);
   const zoom = useZoom(image, image ? outputSize(image, shown) : null);
@@ -48,6 +49,7 @@ export default function App() {
   const { busy, progress, exportCurrent, exportMany } = useExport(setStatus);
   const selection = useSelection(folder.session, photos);
   const [copied, setCopied] = useState<Look | null>(null);
+  const [withMirror, setWithMirror] = useState(false);
 
   const select = (next: string) => {
     folder.select(next);
@@ -92,16 +94,16 @@ export default function App() {
   });
 
   const copyLook = () => {
-    setCopied(pickLook(edit));
+    setCopied(pickLook(edit, withMirror));
     setStatus(`Ajustes copiados de ${path}`);
   };
-  const applyLook = (look: Look, targets: string[]) => {
-    updateMany(targets, look);
+  const applyTo = (look: Look, targets: string[]) => {
+    updateMany(targets, applyLook(look));
     setStatus(`Ajustes aplicados a ${photoCount(targets.length)}`);
   };
   const paste = () => {
     const marked = selection.selected.map((p) => p.path);
-    if (copied) applyLook(copied, marked.length ? marked : [path]);
+    if (copied) applyTo(copied, marked.length ? marked : [path]);
   };
   const exportSelected = () => {
     if (root) exportMany(root, selection.selected.map((photo) => ({ photo, edit: editOf(photo.path) })));
@@ -159,7 +161,9 @@ export default function App() {
           hasCopy={!!copied}
           onCopy={copyLook}
           onPaste={paste}
-          onApplyAll={() => applyLook(pickLook(edit), photos.map((p) => p.path))}
+          onApplyAll={() => applyTo(pickLook(edit, withMirror), photos.map((p) => p.path))}
+          withMirror={withMirror}
+          onWithMirror={setWithMirror}
           onExport={exportSelected}
         />
       </PhotoList>

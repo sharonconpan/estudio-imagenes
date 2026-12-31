@@ -2,7 +2,7 @@ import { applyAdjustments } from './adjust';
 import { fullRect } from './crop';
 import { Edit } from './edit';
 
-/** Dibuja la imagen recortada, girada y ajustada. maxSide limita el tamaño de la vista previa. */
+/** Dibuja la imagen recortada, volteada, girada y ajustada. maxSide limita el tamaño de la vista previa. */
 export function render(
   canvas: HTMLCanvasElement,
   image: ImageBitmap,
@@ -22,6 +22,7 @@ export function render(
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate((edit.rotation * Math.PI) / 180);
+  ctx.scale(edit.flipX ? -1 : 1, edit.flipY ? -1 : 1);
   ctx.drawImage(image, source.x, source.y, source.width, source.height, -w / 2, -h / 2, w, h);
 
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);

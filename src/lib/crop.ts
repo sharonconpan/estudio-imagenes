@@ -28,17 +28,34 @@ export function rotatedSize({ width, height }: Size, rotation: number): Size {
   return rotation % 180 === 0 ? { width, height } : { width: height, height: width };
 }
 
-/** Pasa un rectángulo de la foto sin girar a la foto girada. */
-export function toView({ x, y, width, height }: Rect, image: Size, rotation: number): Rect {
+export interface Orientation {
+  rotation: number;
+  flipX: boolean;
+  flipY: boolean;
+}
+
+const mirror = (rect: Rect, image: Size, { flipX, flipY }: Orientation): Rect => ({
+  ...rect,
+  x: flipX ? image.width - rect.x - rect.width : rect.x,
+  y: flipY ? image.height - rect.y - rect.height : rect.y,
+});
+
+function turn({ x, y, width, height }: Rect, image: Size, rotation: number): Rect {
   if (rotation === 90) return { x: image.height - y - height, y: x, width: height, height: width };
   if (rotation === 180) return { x: image.width - x - width, y: image.height - y - height, width, height };
   if (rotation === 270) return { x: y, y: image.width - x - width, width: height, height: width };
   return { x, y, width, height };
 }
 
+/** Pasa un rectángulo de la foto original a como se ve, volteada y girada. */
+export function toView(rect: Rect, image: Size, orientation: Orientation): Rect {
+  return turn(mirror(rect, image, orientation), image, orientation.rotation);
+}
+
 /** Inversa de toView. */
-export function fromView(rect: Rect, image: Size, rotation: number): Rect {
-  return toView(rect, rotatedSize(image, rotation), (360 - rotation) % 360);
+export function fromView(rect: Rect, image: Size, orientation: Orientation): Rect {
+  const { rotation } = orientation;
+  return mirror(turn(rect, rotatedSize(image, rotation), (360 - rotation) % 360), image, orientation);
 }
 
 /** Ajusta a píxeles enteros dentro de la foto. Devuelve null si la abarca entera. */
