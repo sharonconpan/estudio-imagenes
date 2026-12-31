@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Photo } from '../lib/folder';
 
+interface Props {
+  photo: Photo;
+  active: boolean;
+  checked: boolean;
+  onSelect: () => void;
+  onToggle: () => void;
+}
+
 /** Miniatura que solo lee el archivo cuando está visible. */
-export default function Thumb({ photo, active, onSelect }: { photo: Photo; active: boolean; onSelect: () => void }) {
+export default function Thumb({ photo, active, checked, onSelect, onToggle }: Props) {
   const ref = useRef<HTMLButtonElement>(null);
   const [url, setUrl] = useState('');
 
@@ -30,9 +38,12 @@ export default function Thumb({ photo, active, onSelect }: { photo: Photo; activ
   }, [photo.path]);
 
   return (
-    <button ref={ref} className={active ? 'thumb active' : 'thumb'} onClick={onSelect} title={photo.path} aria-current={active || undefined}>
-      {url && <img src={url} alt="" draggable={false} />}
-      <span>{photo.path}</span>
-    </button>
+    <div className="thumb-item">
+      <button ref={ref} className={active ? 'thumb active' : 'thumb'} onClick={onSelect} title={photo.path} aria-current={active || undefined}>
+        {url && <img src={url} alt="" draggable={false} />}
+        <span>{photo.path}</span>
+      </button>
+      <input type="checkbox" checked={checked} onChange={onToggle} aria-label={`Marcar ${photo.path}`} />
+    </div>
   );
 }
