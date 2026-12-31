@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Photo } from './lib/folder';
+import { Photo } from '../lib/folder';
 
 /** Miniatura que solo lee el archivo cuando está visible. */
 export default function Thumb({ photo, active, onSelect }: { photo: Photo; active: boolean; onSelect: () => void }) {
