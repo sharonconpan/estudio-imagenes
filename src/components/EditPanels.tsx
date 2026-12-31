@@ -34,15 +34,18 @@ interface Props {
   disabled: boolean;
   onChange: (change: EditChange, group?: string) => void;
   onGestureEnd: () => void;
+  /** Paneles adicionales, encima de Preajustes. */
+  header?: ReactNode;
   /** Paneles adicionales, debajo de Transformar. */
   children?: ReactNode;
 }
 
-export default function EditPanels({ edit, disabled, onChange, onGestureEnd, children }: Props) {
+export default function EditPanels({ edit, disabled, onChange, onGestureEnd, header, children }: Props) {
   // Sin foto cargada no se marca ninguno.
   const active = disabled ? undefined : activePreset(edit);
   return (
     <aside aria-label="Ajustes">
+      {header}
       <Panel title="Preajustes">
         <div className="button-row">
           {PRESETS.map((preset) => (
