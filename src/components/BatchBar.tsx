@@ -24,7 +24,7 @@ export default function BatchBar(props: Props) {
       <button onClick={count === total ? selection.clear : selection.selectAll}>
         {count === total ? 'Quitar selección' : 'Seleccionar todas'}
       </button>
-      <button disabled={!canEdit} onClick={props.onCopy} title="Copia preajuste y ajustes, sin recorte ni giro">
+      <button disabled={!canEdit} onClick={props.onCopy} title="Copia preajuste, ajustes, filtro y viñeta, sin recorte ni giro">
         Copiar ajustes
       </button>
       <label title="Se tiene en cuenta al copiar y al aplicar a todas">
@@ -41,7 +41,7 @@ export default function BatchBar(props: Props) {
       <button
         disabled={!canEdit || total < 2}
         onClick={props.onApplyAll}
-        title="Pone en todas las fotos el preajuste y los ajustes de la actual"
+        title="Pone en todas las fotos el preajuste, los ajustes y el filtro de la actual"
       >
         Aplicar a todas
       </button>
