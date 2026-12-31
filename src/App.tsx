@@ -175,6 +175,7 @@ export default function App() {
         overlay={cropping && <CropOverlay crop={crop} />}
       />
       <EditPanels
+        image={image}
         edit={edit}
         disabled={!canEdit}
         onChange={update}

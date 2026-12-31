@@ -1,8 +1,11 @@
 import { ReactNode } from 'react';
 import { Adjustments } from '../lib/adjust';
+import { useLookBase } from '../hooks/useLookBase';
 import { Edit, EditChange, flip, rotate } from '../lib/edit';
-import { activePreset, PRESETS } from '../lib/presets';
+import { FILTERS } from '../lib/filters';
+import { activePreset, presetChange, PRESETS } from '../lib/presets';
 import { FlipHorizontalIcon, FlipVerticalIcon, RotateLeftIcon, RotateRightIcon } from './icons';
+import LookButton from './LookButton';
 import Panel from './Panel';
 import Slider from './Slider';
 
@@ -30,6 +33,7 @@ const GROUPS: { title: string; sliders: SliderConfig[] }[] = [
 ];
 
 interface Props {
+  image: ImageBitmap | null;
   edit: Edit;
   disabled: boolean;
   onChange: (change: EditChange, group?: string) => void;
@@ -40,25 +44,61 @@ interface Props {
   children?: ReactNode;
 }
 
-export default function EditPanels({ edit, disabled, onChange, onGestureEnd, header, children }: Props) {
+export default function EditPanels({ image, edit, disabled, onChange, onGestureEnd, header, children }: Props) {
   // Sin foto cargada no se marca ninguno.
   const active = disabled ? undefined : activePreset(edit);
+  const base = useLookBase(image, edit);
   return (
     <aside aria-label="Ajustes">
       {header}
       <Panel title="Preajustes">
         <div className="button-row">
           {PRESETS.map((preset) => (
-            <button
+            <LookButton
               key={preset.name}
-              className="preset"
+              name={preset.name}
+              base={base}
+              preview={{ ...edit, ...presetChange(preset) }}
+              active={preset === active}
               disabled={disabled}
-              aria-pressed={preset === active}
-              onClick={() => onChange(preset.values)}
-            >
-              {preset.name}
-            </button>
+              onClick={() => onChange(presetChange(preset))}
+            />
           ))}
+        </div>
+      </Panel>
+      <Panel title="Filtros">
+        <div className="button-row">
+          {[{ id: null, name: 'Ninguno' }, ...FILTERS].map(({ id, name }) => (
+            <LookButton
+              key={name}
+              name={name}
+              base={base}
+              preview={{ ...edit, filter: id, intensity: 100 }}
+              active={!disabled && edit.filter === id}
+              disabled={disabled}
+              // Un filtro nuevo empieza a plena intensidad; repetir el activo la conserva.
+              onClick={() => edit.filter !== id && onChange({ filter: id, intensity: 100 })}
+            />
+          ))}
+        </div>
+        <div className="filter-sliders">
+          <Slider
+            label="Intensidad"
+            min={0}
+            reset={100}
+            value={edit.intensity}
+            disabled={disabled || !edit.filter}
+            onChange={(intensity) => onChange({ intensity }, 'intensity')}
+            onGestureEnd={onGestureEnd}
+          />
+          <Slider
+            label="Viñeta"
+            min={0}
+            value={edit.vignette}
+            disabled={disabled}
+            onChange={(vignette) => onChange({ vignette }, 'vignette')}
+            onGestureEnd={onGestureEnd}
+          />
         </div>
       </Panel>
       {GROUPS.map((group) => (

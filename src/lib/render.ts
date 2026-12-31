@@ -1,6 +1,6 @@
-import { applyAdjustments } from './adjust';
 import { fullRect } from './crop';
 import { Edit } from './edit';
+import { applyColors } from './filters';
 
 /** Dibuja la imagen recortada, volteada, girada y ajustada. maxSide limita el tamaño de la vista previa. */
 export function render(
@@ -26,6 +26,6 @@ export function render(
   ctx.drawImage(image, source.x, source.y, source.width, source.height, -w / 2, -h / 2, w, h);
 
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  applyAdjustments(pixels.data, edit);
+  applyColors(pixels.data, canvas.width, canvas.height, edit);
   ctx.putImageData(pixels, 0, 0);
 }

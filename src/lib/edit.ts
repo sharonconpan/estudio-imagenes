@@ -1,5 +1,6 @@
 import { Adjustments, NEUTRAL } from './adjust';
 import type { Rect } from './crop';
+import type { FilterId } from './filters';
 
 /** Todo lo que se puede modificar en una foto. */
 export interface Edit extends Adjustments {
@@ -7,11 +8,25 @@ export interface Edit extends Adjustments {
   /** Espejo de la foto antes de girarla. Para voltear lo que se ve, usar flip. */
   flipX: boolean;
   flipY: boolean;
+  filter: FilterId | null;
+  /** Fuerza del filtro, de 0 a 100. */
+  intensity: number;
+  /** De 0 a 100. */
+  vignette: number;
   /** En píxeles de la foto sin girar; null es la foto entera. */
   crop: Rect | null;
 }
 
-export const INITIAL: Edit = { ...NEUTRAL, rotation: 0, flipX: false, flipY: false, crop: null };
+export const INITIAL: Edit = {
+  ...NEUTRAL,
+  rotation: 0,
+  flipX: false,
+  flipY: false,
+  filter: null,
+  intensity: 100,
+  vignette: 0,
+  crop: null,
+};
 
 export type EditChange = Partial<Edit> | ((edit: Edit) => Partial<Edit>);
 
@@ -32,13 +47,12 @@ export interface Mirror {
   vertical: boolean;
 }
 
-/** Lo que se copia de una foto a otra: preajuste, ajustes y, si se pide, el espejo. Sin recorte ni giro. */
-export type Look = Adjustments & { mirror?: Mirror };
+/** Lo que se copia de una foto a otra: preajuste, ajustes, filtro, viñeta y, si se pide, el espejo. */
+export type Look = Pick<Edit, keyof Adjustments | 'filter' | 'intensity' | 'vignette'> & { mirror?: Mirror };
 
 export function pickLook(edit: Edit, withMirror = false): Look {
-  const look = Object.fromEntries(
-    (Object.keys(NEUTRAL) as (keyof Adjustments)[]).map((key) => [key, edit[key]]),
-  ) as unknown as Look;
+  const { exposure, contrast, saturation, temperature, filter, intensity, vignette } = edit;
+  const look: Look = { exposure, contrast, saturation, temperature, filter, intensity, vignette };
   if (withMirror) {
     const [horizontal, vertical] = sideways(edit.rotation) ? [edit.flipY, edit.flipX] : [edit.flipX, edit.flipY];
     look.mirror = { horizontal, vertical };
@@ -48,11 +62,11 @@ export function pickLook(edit: Edit, withMirror = false): Look {
 
 /** Cambio que pone un aspecto copiado sobre una foto, respetando su giro. */
 export const applyLook =
-  ({ mirror, ...adjustments }: Look) =>
+  ({ mirror, ...colors }: Look) =>
   (edit: Edit): Partial<Edit> => {
-    if (!mirror) return adjustments;
+    if (!mirror) return colors;
     const [flipX, flipY] = sideways(edit.rotation)
       ? [mirror.vertical, mirror.horizontal]
       : [mirror.horizontal, mirror.vertical];
-    return { ...adjustments, flipX, flipY };
+    return { ...colors, flipX, flipY };
   };

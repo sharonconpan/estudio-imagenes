@@ -10,7 +10,19 @@ describe('rotate', () => {
 describe('pickLook', () => {
   it('copia los colores, sin recorte ni giro', () => {
     const edit = { ...INITIAL, exposure: 5, temperature: -3, rotation: 90, crop: { x: 0, y: 0, width: 9, height: 9 } };
-    expect(pickLook(edit)).toEqual({ exposure: 5, contrast: 0, saturation: 0, temperature: -3 });
+    expect(pickLook(edit)).toEqual({
+      exposure: 5,
+      contrast: 0,
+      saturation: 0,
+      temperature: -3,
+      filter: null,
+      intensity: 100,
+      vignette: 0,
+    });
+  });
+  it('incluye el filtro, su intensidad y la viñeta', () => {
+    const edit: Edit = { ...INITIAL, filter: 'sepia', intensity: 40, vignette: 25 };
+    expect(applyLook(pickLook(edit))(INITIAL)).toMatchObject({ filter: 'sepia', intensity: 40, vignette: 25 });
   });
 });
 

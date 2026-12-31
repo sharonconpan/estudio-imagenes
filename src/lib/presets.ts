@@ -1,11 +1,12 @@
 import { Adjustments, NEUTRAL } from './adjust';
+import type { Edit } from './edit';
 
 export interface Preset {
   name: string;
   values: Adjustments;
 }
 
-/** Cada preajuste fija los cuatro ajustes; el giro no se toca. */
+/** Cada preajuste fija los cuatro ajustes; el giro, el espejo y el recorte no se tocan. */
 export const PRESETS: Preset[] = [
   { name: 'Original', values: NEUTRAL },
   { name: 'Vívido', values: { exposure: 5, contrast: 15, saturation: 35, temperature: 0 } },
@@ -19,7 +20,14 @@ export const PRESETS: Preset[] = [
 
 const KEYS = Object.keys(NEUTRAL) as (keyof Adjustments)[];
 
+const ORIGINAL = PRESETS[0];
+
+/** Lo que cambia al elegir un preajuste. "Original" quita además el filtro y la viñeta. */
+export const presetChange = (preset: Preset): Partial<Edit> =>
+  preset === ORIGINAL ? { ...preset.values, filter: null, intensity: 100, vignette: 0 } : preset.values;
+
 /** El preajuste que coincide exactamente con los ajustes actuales, si lo hay. */
-export function activePreset(current: Adjustments): Preset | undefined {
-  return PRESETS.find((p) => KEYS.every((key) => p.values[key] === current[key]));
+export function activePreset(current: Edit): Preset | undefined {
+  const found = PRESETS.find((p) => KEYS.every((key) => p.values[key] === current[key]));
+  return found === ORIGINAL && (current.filter || current.vignette) ? undefined : found;
 }

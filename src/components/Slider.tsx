@@ -7,27 +7,30 @@ interface Props {
   onGestureEnd: () => void;
   /** Clase extra para el riel, por ejemplo un degradado. */
   track?: string;
+  min?: number;
+  /** Valor al que vuelve con doble clic. */
+  reset?: number;
 }
 
-/** Control de -100 a 100. Doble clic lo devuelve a cero. */
-export default function Slider({ label, value, disabled, onChange, onGestureEnd, track }: Props) {
+/** Control hasta 100, desde -100 si no se indica otro mínimo. Doble clic lo restablece. */
+export default function Slider({ label, value, disabled, onChange, onGestureEnd, track, min = -100, reset = 0 }: Props) {
   return (
     <label className="slider">
       <span>
-        {label} <output>{value > 0 ? `+${value}` : value}</output>
+        {label} <output>{min < 0 && value > 0 ? `+${value}` : value}</output>
       </span>
       <input
         type="range"
         className={track}
         aria-label={label}
-        title="Doble clic para volver a cero"
-        min={-100}
+        title={`Doble clic para volver a ${reset}`}
+        min={min}
         max={100}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
         onDoubleClick={() => {
-          onChange(0);
+          onChange(reset);
           onGestureEnd();
         }}
         onPointerDown={onGestureEnd}

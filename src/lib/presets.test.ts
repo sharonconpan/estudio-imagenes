@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL } from './edit';
-import { activePreset, PRESETS } from './presets';
+import { activePreset, presetChange, PRESETS } from './presets';
 
 describe('preajustes', () => {
   it('ofrece entre 6 y 8, con "Original" primero', () => {
@@ -26,4 +26,11 @@ describe('preajustes', () => {
   });
   it('no marca ninguno con ajustes manuales', () =>
     expect(activePreset({ ...INITIAL, exposure: 1 })).toBeUndefined());
+  it('"Original" quita filtro y viñeta; los demás los conservan', () => {
+    expect(presetChange(PRESETS[0])).toMatchObject({ filter: null, vignette: 0 });
+    expect(presetChange(PRESETS[1])).not.toHaveProperty('filter');
+    expect(activePreset({ ...INITIAL, filter: 'sepia' })).toBeUndefined();
+    expect(activePreset({ ...INITIAL, vignette: 10 })).toBeUndefined();
+    expect(activePreset({ ...INITIAL, ...PRESETS[1].values, filter: 'sepia' })).toBe(PRESETS[1]);
+  });
 });
